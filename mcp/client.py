@@ -57,20 +57,23 @@ def _build_mcp_config():
         }
 
     # AviationStack MCP (local stdio) — requires the aviationstack-mcp package
-    aviationstack_venv = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "..",
-        "..",
-        "aviationstack-mcp",
-        ".venv",
-        "Scripts",
-        "python.exe",
-    )
+    # Look for the aviationstack-mcp venv (cross-platform)
+    _aviation_bin = None
+    if sys.platform == "win32":
+        _aviation_bin = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "..", "..", "aviationstack-mcp", ".venv", "Scripts", "python.exe",
+        )
+    else:
+        _aviation_bin = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "..", "..", "aviationstack-mcp", ".venv", "bin", "python",
+        )
     if AVIATIONSTACK_API_KEY:
-        if os.path.exists(aviationstack_venv):
+        if os.path.exists(_aviation_bin):
             config["aviationstack"] = {
                 "transport": "stdio",
-                "command": aviationstack_venv,
+                "command": _aviation_bin,
                 "args": ["-m", "aviationstack_mcp", "mcp", "run"],
                 "env": {"AVIATION_STACK_API_KEY": AVIATIONSTACK_API_KEY},
             }

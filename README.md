@@ -71,10 +71,13 @@ User Request
 ### 1. Setup Environment
 
 ```bash
-cd "E:\Travel Planner"
+git clone https://github.com/Bakhti32102/AI-Travel-Planner-Agent.git
+cd AI-Travel-Planner-Agent
 python -m venv venv
-venv\Scripts\activate       # Windows
-# source venv/bin/activate  # Mac/Linux
+
+# Activate virtual environment:
+# Windows:  venv\Scripts\activate
+# Mac/Linux: source venv/bin/activate
 ```
 
 ### 2. Install Dependencies
@@ -127,7 +130,7 @@ python main.py --test
 ## 📁 Project Structure
 
 ```
-E:\Travel Planner\
+AI-Travel-Planner-Agent/
 ├── agents/                  # AI Agent modules
 │   ├── extraction.py        # Parse user queries into structured data
 │   ├── missing_info.py      # Detect missing information
@@ -157,24 +160,29 @@ E:\Travel Planner\
 │   └── attractions.py       # Attractions database + search
 │
 ├── utils/                   # Shared utilities
-│   └── helpers.py           # LLM init, date parsing, file output
+│   ├── helpers.py           # LLM init, date parsing, file output
+│   └── pdf_generator.py     # PDF export for travel plans
 │
 ├── frontend.py              # Streamlit web interface
 ├── main.py                  # CLI entry point
 ├── test_agent.py            # Test suite
-├── custom_weather_mcp_server.py  # Weather MCP server (from original project)
+├── custom_weather_mcp_server.py  # Weather MCP server
 │
 ├── .env                     # API keys (DO NOT commit)
 ├── .env.example             # Template for API keys
 ├── .gitignore               # Git ignore rules
 ├── requirements.txt         # Python dependencies
+├── Procfile                 # Web deployment entry point
 ├── README.md                # This file
+│
+├── .streamlit/              # Streamlit configuration
+│   └── config.toml          # Server & theme settings
 │
 ├── output/                  # Generated travel plans
 ├── data/                    # Cache and temporary data
 ├── logs/                    # Application logs
-├── backup/                  # Backup of original project
-└── cache/                   # API response cache
+├── cache/                   # API response cache
+└── backup/                  # Backup of original project
 ```
 
 ---
@@ -234,6 +242,49 @@ Tests verify:
 - Unavailable APIs are handled gracefully
 - No fake live data is presented as real
 - Budget calculations are sensible
+
+---
+
+## ☁️ Deployment
+
+**Cloudflare Pages/Workers cannot host Python Streamlit apps.** Use one of these platforms instead:
+
+### Option 1: Streamlit Cloud (Recommended — Free)
+
+1. Push this repo to GitHub (already done!)
+2. Go to [share.streamlit.io](https://share.streamlit.io)
+3. Sign in with GitHub
+4. Click **"New app"**
+5. Select this repo, branch `main`, main file `frontend.py`
+6. Click **"Advanced settings"** and add your secrets:
+   ```
+   GROQ_API_KEY = "your_groq_key"
+   TAVILY_API_KEY = "your_tavily_key"
+   OPENWEATHER_API_KEY = "your_openweather_key"
+   AVIATIONSTACK_API_KEY = "your_aviationstack_key"
+   ```
+7. Click **"Deploy"**
+
+### Option 2: Railway
+
+1. Go to [railway.app](https://railway.app) → New Project → Deploy from GitHub
+2. Railway auto-detects Python via the `Procfile`
+3. Add environment variables in the Settings tab
+
+### Option 3: Render
+
+1. Go to [render.com](https://render.com) → New Web Service → Connect GitHub
+2. Build command: `pip install -r requirements.txt`
+3. Start command: `streamlit run frontend.py --server.port $PORT --server.headless true --server.address 0.0.0.0`
+4. Add environment variables in the Dashboard
+
+### Option 4: Local
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env  # Add your API keys
+streamlit run frontend.py
+```
 
 ---
 
